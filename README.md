@@ -1,98 +1,173 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# Amano Back
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+Backend del proyecto Amano — API REST con NestJS, Prisma y MongoDB.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+## Requisitos previos
 
-## Description
+- **Node.js** 20.x o superior
+- **npm** (viene con Node)
+- **MongoDB**: Atlas (cloud) o local
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+> MongoDB local no es necesario si usas MongoDB Atlas.
 
-## Project setup
+---
+
+## Inicio rápido
+
+### 1. Instalar dependencias
 
 ```bash
-$ npm install
+npm install
 ```
 
-## Compile and run the project
+### 2. Configurar variables de entorno
+
+Crea un archivo `.env` en la raíz del proyecto (copia de `.env.example` si existe, o créalo manualmente):
+
+```env
+# Base de datos (MongoDB Atlas o local)
+DATABASE_URL="mongodb+srv://usuario:password@cluster.mongodb.net/amano?retryWrites=true&w=majority"
+
+# Puerto del servidor
+PORT=3000
+
+# CORS: URL del frontend
+CORS_ORIGIN="http://localhost:5173"
+
+# JWT (para auth, cambiar en producción)
+JWT_SECRET="tu-secreto-super-seguro"
+```
+
+> **Importante:** El archivo `.env` no se sube a git. Cada desarrollador debe crear el suyo con sus credenciales.
+
+### 3. Generar el cliente de Prisma
 
 ```bash
-# development
-$ npm run start
-
-# watch mode
-$ npm run start:dev
-
-# production mode
-$ npm run start:prod
+npm run prisma:generate
 ```
 
-## Run tests
+### 4. Sincronizar el esquema con la base de datos
 
 ```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
+npm run prisma:push
 ```
 
-## Deployment
-
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
-
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+### 5. Iniciar el servidor
 
 ```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
+npm run start:dev
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+La API estará disponible en **http://localhost:3000/api**.
 
-## Resources
+---
 
-Check out a few resources that may come in handy when working with NestJS:
+## Estructura del proyecto
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+```
+amano-back/
+├── prisma/
+│   ├── schema.prisma      # Modelos de la base de datos
+│   ├── prisma.service.ts  # Servicio Prisma para NestJS
+│   └── prisma.module.ts
+├── src/
+│   ├── main.ts            # Entrada, CORS, prefijo /api
+│   ├── app.module.ts
+│   └── ...
+├── .env                   # Variables de entorno (no commitear)
+├── .env.example           # Plantilla para .env
+├── prisma.config.ts       # Configuración de Prisma CLI
+└── package.json
+```
 
-## Support
+---
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+## Comandos disponibles
 
-## Stay in touch
+| Comando | Descripción |
+|---------|-------------|
+| `npm run start:dev` | Servidor en modo desarrollo (watch) |
+| `npm run start` | Servidor normal |
+| `npm run start:prod` | Servidor en producción |
+| `npm run build` | Compilar para producción |
+| `npm run prisma:generate` | Generar cliente Prisma |
+| `npm run prisma:push` | Sincronizar esquema con MongoDB |
+| `npm run prisma:studio` | Abrir Prisma Studio (visor de DB) |
+| `npm run lint` | Ejecutar ESLint |
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+---
 
-## License
+## Base de datos: MongoDB Atlas
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+Este proyecto usa **MongoDB Atlas** (cloud). No hace falta instalar MongoDB local.
+
+### Si eres nuevo en el equipo
+
+1. Pide al líder del proyecto la **URI de conexión** o credenciales para crear tu usuario en Atlas.
+2. Crea tu archivo `.env` con tu `DATABASE_URL`.
+3. Ejecuta `npm run prisma:push` para crear/sincronizar las colecciones.
+
+### Usar MongoDB local (opcional)
+
+Si prefieres una base de datos local:
+
+```env
+DATABASE_URL="mongodb://localhost:27017/amano"
+```
+
+Necesitas MongoDB instalado y corriendo:
+
+```bash
+# Con Homebrew
+brew tap mongodb/brew
+brew install mongodb-community
+brew services start mongodb-community
+
+# O con Docker
+docker run -d -p 27017:27017 --name mongodb mongo:latest
+```
+
+---
+
+## Errores frecuentes y soluciones
+
+### `ECONNREFUSED 127.0.0.1:27017`
+
+MongoDB no está corriendo o la URI apunta a `localhost`. Si usas Atlas, revisa que `DATABASE_URL` tenga la URI de Atlas (empieza con `mongodb+srv://`).
+
+### `Environment variable not found: DATABASE_URL`
+
+No existe `.env` o no tiene `DATABASE_URL`. Crea `.env` con el contenido de la sección "Configurar variables de entorno".
+
+### `Prisma schema validation` o errores de Prisma
+
+Ejecuta:
+
+```bash
+npm run prisma:generate
+```
+
+### CORS bloqueando peticiones desde el frontend
+
+Comprueba que `CORS_ORIGIN` en `.env` coincida con la URL del frontend (por defecto `http://localhost:5173` para Vite).
+
+### La contraseña de MongoDB tiene caracteres especiales
+
+Si la contraseña incluye `@`, `#`, `%`, etc., codifícala para URL. Por ejemplo: `@` → `%40`, `#` → `%23`.
+
+---
+
+## API
+
+- **Prefijo global:** `/api`
+- **Ejemplo:** `GET http://localhost:3000/api` (cuando haya rutas definidas)
+
+---
+
+## Tecnologías
+
+- NestJS 11
+- Prisma 6 (ORM)
+- MongoDB
+- TypeScript
+- dotenv
