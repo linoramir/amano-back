@@ -10,10 +10,77 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-model Usuario {
-  id        String   @id @default(auto()) @map("_id") @db.ObjectId
-  email     String   @unique
-  password  String
-  nombre    String?
-  createdAt DateTime @default(now())
+enum ReceiptStatus {
+  PENDING
+  OVERDUE
+  SETTLED
+}
+
+enum PaymentMode {
+  IMMEDIATE
+  ON_CREDIT
+}
+
+model User {
+  id            String   @id @default(auto()) @map("_id") @db.ObjectId
+  email         String   @unique
+  passwordHash  String
+  businessName  String?
+  createdAt     DateTime @default(now())
+
+  customers Customer[]
+  products  Product[]
+  receipts  Receipt[]
+}
+
+model Customer {
+  id             String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId         String   @db.ObjectId
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name           String
+  documentNumber String
+  blacklisted    Boolean  @default(false)
+  category       String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  receipts Receipt[]
+
+  @@unique([userId, documentNumber])
+  @@index([userId])
+}
+
+model Product {
+  id            String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId        String   @db.ObjectId
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name          String
+  category      String?
+  unitPrice     Float
+  stockQuantity Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([userId])
+}
+
+model Receipt {
+  id                 String        @id @default(auto()) @map("_id") @db.ObjectId
+  userId             String        @db.ObjectId
+  user               User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  customerId         String        @db.ObjectId
+  customer           Customer      @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  lineItems          Json
+  totalAmount        Float
+  outstandingBalance Float
+  status             ReceiptStatus
+  paymentMode        PaymentMode
+  dueDate            DateTime?
+  settledAt          DateTime?
+  createdAt          DateTime      @default(now())
+
+  @@index([userId])
+  @@index([customerId])
+  @@index([userId, createdAt])
+  @@index([userId, status])
 }
