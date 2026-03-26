@@ -39,6 +39,7 @@ model Customer {
   user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   name           String
   documentNumber String
+  phone          String?
   blacklisted    Boolean  @default(false)
   category       String?
   createdAt      DateTime @default(now())
@@ -78,9 +79,32 @@ model Receipt {
   dueDate            DateTime?
   settledAt          DateTime?
   createdAt          DateTime      @default(now())
+  statusLogs         ReceiptStatusLog[]
+  payments           Payment[]
 
   @@index([userId])
   @@index([customerId])
   @@index([userId, createdAt])
   @@index([userId, status])
+}
+
+model Payment {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  receiptId String   @db.ObjectId
+  receipt   Receipt  @relation(fields: [receiptId], references: [id], onDelete: Cascade)
+  amount    Float
+  createdAt DateTime @default(now())
+
+  @@index([receiptId, createdAt])
+}
+
+model ReceiptStatusLog {
+  id             String        @id @default(auto()) @map("_id") @db.ObjectId
+  receiptId      String        @db.ObjectId
+  receipt        Receipt       @relation(fields: [receiptId], references: [id], onDelete: Cascade)
+  previousStatus ReceiptStatus?
+  newStatus      ReceiptStatus
+  changedAt      DateTime      @default(now())
+
+  @@index([receiptId, changedAt])
 }
